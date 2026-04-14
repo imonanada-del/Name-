@@ -1,0 +1,340 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة أم المؤمنين خديجة رضي الله عنها</title>
+    <style>
+        :root {
+            --deep-green: #0a4d1c;
+            --emerald: #1b5e20;
+            --gold: #d4af37;
+            --light-gold: #fcf6ba;
+            --white: #ffffff;
+            --shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f0;
+            background-image: radial-gradient(#d4af3711 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-wrapper {
+            width: 95%;
+            max-width: 650px;
+            background: var(--white);
+            border-radius: 30px;
+            border: 4px solid var(--gold);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .main-header {
+            background: var(--deep-green);
+            padding: 25px;
+            text-align: center;
+            border-bottom: 6px solid var(--gold);
+        }
+
+        .main-header h1 {
+            color: var(--gold);
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            width: 100%;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: var(--gold);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .content-box {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .question-tag {
+            background: var(--gold);
+            color: var(--deep-green);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            color: var(--deep-green);
+            font-weight: 700;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option {
+            background: var(--white);
+            border: 2px solid #e0e0e0;
+            padding: 15px 20px;
+            border-radius: 15px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .option:hover {
+            border-color: var(--gold);
+            background: #fffdf0;
+            transform: translateX(-5px);
+        }
+
+        .option.correct {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .option.wrong {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+
+        .footer-controls {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--emerald);
+        }
+
+        .next-btn {
+            background: var(--gold);
+            color: var(--deep-green);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+            transition: 0.3s;
+        }
+
+        .next-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        /* شاشة النهاية */
+        #result-screen {
+            display: none;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .result-title {
+            color: var(--gold);
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .final-score-text {
+            font-size: 48px;
+            color: var(--deep-green);
+            margin: 20px 0;
+        }
+
+        .reset-btn {
+            background: var(--deep-green);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 15px 40px;
+            border-radius: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-wrapper">
+        <div class="main-header">
+            <h1>المسابقة التفاعلية: السيدة خديجة رضي الله عنها</h1>
+        </div>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+
+        <div id="quiz-screen">
+            <div class="content-box">
+                <div class="question-tag" id="q-number">سؤال 1 من 8</div>
+                <div class="question-text" id="q-text">تحميل السؤال...</div>
+                <div class="options-container" id="options-box">
+                    <!-- الخيارات هنا -->
+                </div>
+            </div>
+
+            <div class="footer-controls">
+                <div class="score-display">النقاط: <span id="score-val">0</span></div>
+                <button class="next-btn" id="next-btn" onclick="nextQuestion()">التالي</button>
+            </div>
+        </div>
+
+        <div id="result-screen">
+            <div style="font-size: 70px;">✨</div>
+            <h2 class="result-title">تمت المهمة بنجاح!</h2>
+            <p>لقد تعلمت الكثير عن أم المؤمنين خديجة اليوم</p>
+            <div class="final-score-text"><span id="final-score">0</span> / 8</div>
+            <button class="reset-btn" onclick="location.reload()">إعادة المسابقة</button>
+        </div>
+    </div>
+
+    <script>
+        // الأسئلة المستخرجة من الملف
+        const quizData = [
+            {
+                q: "من هي أول زوجة تزوجها النبي صلى الله عليه وسلم؟",
+                o: ["خديجة بنت خويلد", "سودة بنت زمعة", "عائشة بنت أبي بكر", "حفصة بنت عمر"],
+                a: 0
+            },
+            {
+                q: "كم كان عمر النبي صلى الله عليه وسلم عندما تزوج السيدة خديجة؟",
+                o: ["20 عاماً", "30 عاماً", "25 عاماً", "40 عاماً"],
+                a: 2
+            },
+            {
+                q: "السيدة خديجة هي أم أبناء النبي جميعاً ما عدا:",
+                o: ["عبدالله", "إبراهيم", "القاسم", "فاطمة"],
+                a: 1
+            },
+            {
+                q: "أين كان النبي يتعبد عندما نزل عليه الوحي لأول مرة؟",
+                o: ["غار ثور", "المسجد الحرام", "غار حراء", "جبل أحد"],
+                a: 2
+            },
+            {
+                q: "من قائل: 'أبشر لن يحدث لك مكروه، إن الله لن يضيعك أبداً'؟",
+                o: ["ورقة بن نوفل", "أبو بكر الصديق", "السيدة خديجة", "عمر بن الخطاب"],
+                a: 2
+            },
+            {
+                q: "ما الصفة التي ذكرتها السيدة خديجة لتطمئن النبي؟",
+                o: ["أنه يصل الرحم", "أنه تاجر ناجح", "أنه قوي الشكيمة", "أنه من قبيلة قريش"],
+                a: 0
+            },
+            {
+                q: "من هي أول من آمنت بالنبي صلى الله عليه وسلم من النساء؟",
+                o: ["فاطمة الزهراء", "خديجة رضي الله عنها", "سُمية بنت خياط", "أسماء بنت أبي بكر"],
+                a: 1
+            },
+            {
+                q: "بماذا بَشّر الله السيدة خديجة في الجنة؟",
+                o: ["بقصور من ذهب", "بأنهار من عسل", "ببيت من لؤلؤ لا صخب فيه ولا نصب", "بحدائق الفردوس"],
+                a: 2
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        // ملفات صوتية (روابط خارجية عامة)
+        const sndClick = new Audio('https://www.soundjay.com/buttons/sounds/button-16.mp3');
+        const sndCorrect = new Audio('https://www.soundjay.com/buttons/sounds/button-37.mp3');
+        const sndWrong = new Audio('https://www.soundjay.com/buttons/sounds/button-10.mp3');
+
+        function loadQuestion() {
+            canAnswer = true;
+            const data = quizData[currentIdx];
+            document.getElementById('q-number').innerText = `سؤال ${currentIdx + 1} من 8`;
+            document.getElementById('q-text').innerText = data.q;
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('progress-fill').style.width = `${((currentIdx) / 8) * 100}%`;
+
+            const box = document.getElementById('options-box');
+            box.innerHTML = '';
+
+            data.o.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerHTML = `<span>${opt}</span> <span class="icon"></span>`;
+                div.onclick = () => selectOption(i, div);
+                box.appendChild(div);
+            });
+        }
+
+        function selectOption(idx, el) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const correctIdx = quizData[currentIdx].a;
+            const allOptions = document.querySelectorAll('.option');
+
+            if (idx === correctIdx) {
+                el.classList.add('correct');
+                score++;
+                document.getElementById('score-val').innerText = score;
+                sndCorrect.play();
+            } else {
+                el.classList.add('wrong');
+                allOptions[correctIdx].classList.add('correct');
+                sndWrong.play();
+            }
+
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            sndClick.play();
+            currentIdx++;
+            if (currentIdx < quizData.length) {
+                loadQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        function showFinalResults() {
+            document.getElementById('progress-fill').style.width = '100%';
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('final-score').innerText = score;
+        }
+
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
+
+```
